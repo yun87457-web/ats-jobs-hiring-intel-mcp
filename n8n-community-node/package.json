@@ -1,7 +1,7 @@
 {
   "name": "n8n-nodes-rolesignal-ats-jobs",
   "version": "1.0.0",
-  "description": "n8n community node & workflow bundle for RoleSignal \u2014 Unified 6-ATS Jobs & Hiring Intelligence MCP Server",
+  "description": "n8n community node & workflow bundle for RoleSignal — Unified 6-ATS Jobs & Hiring Intelligence MCP Server",
   "keywords": [
     "n8n-community-node-package",
     "n8n",
@@ -15,5 +15,22 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/yun87457-web/ats-jobs-hiring-intel-mcp.git"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/RoleSignalApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/RoleSignal/RoleSignal.node.js"
+    ]
+  },
+  "peerDependencies": {
+    "n8n-workflow": ">=1.0.0"
   }
 }
