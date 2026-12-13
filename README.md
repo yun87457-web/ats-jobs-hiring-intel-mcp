@@ -13,11 +13,14 @@ Extract normalized job postings, parsed USD salary & equity ranges, workplace ty
 - **Workday dedupe & `30+` date hardening:** Keys primarily on `externalPath` (preserving multi-location/repost suffixes like `JR2030393-1`), stores digit-validated `bulletFields` separately as `requisitionId` (rejecting non-ID strings like `"Full time"`), and keeps `"Posted 30+ Days Ago"` in `postedAtUpperBound` / `postedDateIsUpperBound: true` (`aged_30plus`) so evergreen roles never pollute `freshJobs30d`.
 - **Summary denominator & truncation transparency:** Company summaries (`summaryMode: true` / `/screen`) expose `boardTotalJobs`, `isTruncated`, `salaryCoveragePct`, `freshJobs7d`, `freshJobs30d`, `newestJobDaysAgo`, `hiringActivityStatus`, and `boardMatchConfidence` (`high` | `medium` | `none`, `0.00–1.00`).
 
-## Access Channels
+## Access & Pricing Options (Self-Serve API or Managed Weekly Feed)
 
-- **Apify Store (Batch + Standby + 5,000 Free Jobs/mo):** https://apify.com/spiky_closet/ats-jobs-hiring-intel
-- **RapidAPI Hub (REST API, Free Basic Plan):** https://rapidapi.com/HYunLe/api/unified-multi-ats-jobs-salary-hiring-intelligence
-- **Official MCP Registry:** `io.github.yun87457-web/ats-jobs-hiring-intel-mcp`
+| Option | Best For | Pricing | Link |
+|---|---|---|---|
+| **Apify Store (Batch + Standby MCP)** | Pay-as-you-go scraping, n8n/Clay, Claude/Cursor MCP | **$0 start fee**, `$1.00 / 1,000 jobs` (`5,000 free jobs/mo` on free tier) | [Run on Apify](https://apify.com/spiky_closet/ats-jobs-hiring-intel) |
+| **RapidAPI Hub (REST API)** | Direct HTTP integration without Apify account | Free Basic plan + monthly REST tiers | [Open RapidAPI](https://rapidapi.com/HYunLe/api/unified-multi-ats-jobs-salary-hiring-intelligence) |
+| **Managed Weekly Hiring Signal Feed** | Recruiting agencies, RevOps & outbound teams wanting zero-setup alerts | **$49 / month** (track 50 target accounts across 6 ATS boards: new roles, USD salary shifts, JD tech signals via CSV/Slack) | [Request Free 10-Account Sample](mailto:hle62065@gmail.com?subject=RoleSignal%20Weekly%20Hiring%20Signal%20Feed%20%28%2449%2Fmo%29&body=Hi%2C%0A%0APlease%20send%20a%20free%20sample%206-ATS%20hiring%20%26%20salary%20CSV%20for%20these%20target%20companies%3A%0A1.%20%0A2.%20%0A3.%20%0A%0ADelivery%20preference%20(Email%20CSV%20%2F%20Slack%20webhook)%3A%20) |
+| **Official MCP Registry** | Version-pinned MCP installs | `io.github.yun87457-web/ats-jobs-hiring-intel-mcp` | `npx -y github:yun87457-web/ats-jobs-hiring-intel-mcp` |
 
 ## Verified Performance (50-Company Batch Benchmark)
 
