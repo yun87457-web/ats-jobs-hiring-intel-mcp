@@ -3,7 +3,7 @@
  * RoleSignal — Unified 6-ATS Jobs & Hiring Intelligence MCP Server (Zero-Dependency Node.js 18+ MCP stdio Server)
  *
  * Run locally via:
- *   npx -y github:yun87457-web/ats-jobs-hiring-intel-mcp
+ *   npx -y rolesignal-ats-jobs-intel-mcp
  *
  * Authentication (choose one):
  *   - APIFY_TOKEN   (Apify Standby Streamable HTTP MCP backend — Free tier available)
@@ -12,7 +12,7 @@
 import readline from "node:readline";
 
 const SERVER_NAME = "rolesignal-ats-jobs-intel-mcp";
-const SERVER_VERSION = "1.1.1";
+const SERVER_VERSION = "1.3.1";
 const APIFY_MCP_URL = process.env.MCP_ENDPOINT_OVERRIDE || "https://spiky-closet--ats-jobs-hiring-intel.apify.actor/mcp";
 const APIFY_URL = "https://apify.com/spiky_closet/ats-jobs-hiring-intel";
 const RAPIDAPI_URL = "https://rapidapi.com/HYunLe/api/unified-multi-ats-jobs-salary-hiring-intelligence";
@@ -20,11 +20,23 @@ const RAPIDAPI_HOST = "unified-multi-ats-jobs-salary-hiring-intelligence.p.rapid
 const REST_BASE_URL = process.env.REST_BASE_OVERRIDE || `https://${RAPIDAPI_HOST}`;
 const TOOLS = [
   {
-    "description": "Fetch live normalized job postings across 6 ATS platforms (Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR) from company domains, work emails, career URLs, or ATS slugs. Extracts normalized annual USD salaries, equity signals, workplace type, seniority, department, and 80+ JD tech-stack signals.",
+    "description": "Fetch live normalized job postings across 6 ATS platforms (Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR) from company domains, work emails, career URLs, ATS slugs, or 41+ curated discovery boards. Extracts normalized annual USD salaries, equity signals, workplace type, seniority, department, and 135+ JD tech-stack signals.",
     "inputSchema": {
       "properties": {
+        "boardPreset": {
+          "description": "Optional curated index of 41 live-verified tech/startup ATS boards for keyword/salary/remote discovery without supplying domains.",
+          "enum": [
+            "none",
+            "ai_startups",
+            "fintech",
+            "devtools",
+            "saas_leaders",
+            "all_curated"
+          ],
+          "type": "string"
+        },
         "companies": {
-          "description": "Company domains, work emails, career URLs, or ATS slugs (e.g. ['ramp.com', 'stripe.com', 'workday:nvidia:wd5:NVIDIAExternalCareerSite']).",
+          "description": "Company domains, work emails, career URLs, or ATS slugs (e.g. ['ramp.com', 'stripe.com']). Optional when using boardPreset or keyword/filter discovery.",
           "items": {
             "type": "string"
           },
@@ -94,6 +106,10 @@ const TOOLS = [
           "description": "Keep only jobs published within the last N days (0 = disabled; excludes jobs with missing/unparseable publishedAt when > 0).",
           "type": "integer"
         },
+        "query": {
+          "description": "Shorthand domain/slug ('stripe.com') or keyword search ('AI Engineer').",
+          "type": "string"
+        },
         "remoteOnly": {
           "default": false,
           "description": "Return only remote roles.",
@@ -109,11 +125,7 @@ const TOOLS = [
       },
       "type": "object"
     },
-    "name": "get_company_jobs",
-    "rapidapi": {
-      "method": "POST",
-      "path": "/jobs"
-    }
+    "name": "get_company_jobs"
   },
   {
     "description": "Auto-detect which ATS platform (Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR), board slug, and public job board URL a company domain, work email, or career page uses.",
@@ -129,16 +141,24 @@ const TOOLS = [
       ],
       "type": "object"
     },
-    "name": "detect_company_ats",
-    "rapidapi": {
-      "method": "GET",
-      "path": "/detect"
-    }
+    "name": "detect_company_ats"
   },
   {
     "description": "Generate 1-row-per-company B2B hiring-signal summaries for 1-50 companies: total open roles, remote share %, department/seniority breakdown, median annualized USD salary, top JD tech stack, and executive/AI/sales/security hiring flags.",
     "inputSchema": {
       "properties": {
+        "boardPreset": {
+          "description": "Optional curated board preset (41 live-verified boards) to screen hiring signals by sector.",
+          "enum": [
+            "none",
+            "ai_startups",
+            "fintech",
+            "devtools",
+            "saas_leaders",
+            "all_curated"
+          ],
+          "type": "string"
+        },
         "companies": {
           "description": "Company domains, work emails, career URLs, or ATS slugs.",
           "items": {
@@ -198,11 +218,7 @@ const TOOLS = [
       },
       "type": "object"
     },
-    "name": "screen_hiring_signals",
-    "rapidapi": {
-      "method": "POST",
-      "path": "/screen"
-    }
+    "name": "screen_hiring_signals"
   }
 ];
 
@@ -421,7 +437,7 @@ async function handleRequest(msg) {
           isError: true,
           content: [{
             type: "text",
-            text: `Free trial error (${err.message}). Set APIFY_TOKEN (${APIFY_URL}) or RAPIDAPI_KEY (${RAPIDAPI_URL}) for full access.`
+            text: `Free trial error (${err.message}). Free Apify accounts include $5/month in credit when you set APIFY_TOKEN (${APIFY_URL}), or use RAPIDAPI_KEY (${RAPIDAPI_URL}).`
           }]
         }
       });
