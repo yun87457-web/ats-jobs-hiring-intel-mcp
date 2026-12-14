@@ -12,7 +12,7 @@
 import readline from "node:readline";
 
 const SERVER_NAME = "rolesignal-ats-jobs-intel-mcp";
-const SERVER_VERSION = "1.3.1";
+const SERVER_VERSION = "1.3.2";
 const APIFY_MCP_URL = process.env.MCP_ENDPOINT_OVERRIDE || "https://spiky-closet--ats-jobs-hiring-intel.apify.actor/mcp";
 const APIFY_URL = "https://apify.com/spiky_closet/ats-jobs-hiring-intel";
 const RAPIDAPI_URL = "https://rapidapi.com/HYunLe/api/unified-multi-ats-jobs-salary-hiring-intelligence";
@@ -20,7 +20,7 @@ const RAPIDAPI_HOST = "unified-multi-ats-jobs-salary-hiring-intelligence.p.rapid
 const REST_BASE_URL = process.env.REST_BASE_OVERRIDE || `https://${RAPIDAPI_HOST}`;
 const TOOLS = [
   {
-    "description": "Fetch live normalized job postings across 6 ATS platforms (Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR) from company domains, work emails, career URLs, ATS slugs, or 41+ curated discovery boards. Extracts normalized annual USD salaries, equity signals, workplace type, seniority, department, and 135+ JD tech-stack signals.",
+    "description": "Fetch live normalized job postings across 9 ATS platforms (Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR, Recruitee, Workable, Personio) from company domains, work emails, career URLs, ATS slugs, or 41+ curated discovery boards. Extracts normalized annual USD salaries, equity signals, workplace type, seniority, department, and 135+ JD tech-stack signals.",
     "inputSchema": {
       "properties": {
         "boardPreset": {
@@ -125,10 +125,17 @@ const TOOLS = [
       },
       "type": "object"
     },
-    "name": "get_company_jobs"
+    "name": "get_company_jobs",
+    "annotations": {
+      "title": "Get Company Jobs Across 9 ATS Platforms",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
   },
   {
-    "description": "Auto-detect which ATS platform (Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR), board slug, and public job board URL a company domain, work email, or career page uses.",
+    "description": "Auto-detect which 9 ATS platforms (Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR, Recruitee, Workable, Personio), board slug, and public job board URL a company domain, work email, or career page uses.",
     "inputSchema": {
       "properties": {
         "company": {
@@ -141,7 +148,14 @@ const TOOLS = [
       ],
       "type": "object"
     },
-    "name": "detect_company_ats"
+    "name": "detect_company_ats",
+    "annotations": {
+      "title": "Detect Company ATS Platform and Board Slug",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
   },
   {
     "description": "Generate 1-row-per-company B2B hiring-signal summaries for 1-50 companies: total open roles, remote share %, department/seniority breakdown, median annualized USD salary, top JD tech stack, and executive/AI/sales/security hiring flags.",
@@ -218,7 +232,14 @@ const TOOLS = [
       },
       "type": "object"
     },
-    "name": "screen_hiring_signals"
+    "name": "screen_hiring_signals",
+    "annotations": {
+      "title": "Screen Company Hiring Signals Across 9 ATS Platforms",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
   }
 ];
 
@@ -351,7 +372,7 @@ async function handleRequest(msg) {
       jsonrpc: "2.0",
       id,
       result: {
-        tools: TOOLS.map(({ name, description, inputSchema }) => ({ name, description, inputSchema }))
+        tools: TOOLS.map(({ name, description, annotations, inputSchema }) => ({ name, description, annotations, inputSchema }))
       }
     });
   }

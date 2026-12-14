@@ -7,7 +7,7 @@
     "url": "https://github.com/yun87457-web/ats-jobs-hiring-intel-mcp",
     "source": "github"
   },
-  "version": "1.3.1",
+  "version": "1.3.2",
   "remotes": [
     {
       "type": "streamable-http",
@@ -26,7 +26,7 @@
     {
       "registryType": "npm",
       "identifier": "rolesignal-ats-jobs-intel-mcp",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "transport": {
         "type": "stdio"
       },
