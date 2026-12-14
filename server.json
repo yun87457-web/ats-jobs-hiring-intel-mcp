@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.yun87457-web/ats-jobs-hiring-intel-mcp",
   "title": "Unified 9-ATS Jobs, Salary, and Hiring Intel MCP Server",
-  "description": "Fetch normalized jobs, USD salary ranges, and tech stack signals across 9 ATS platforms without a browser.",
+  "description": "Fetch normalized jobs, USD salaries, and tech signals across 9 ATS platforms without a browser.",
   "repository": {
     "url": "https://github.com/yun87457-web/ats-jobs-hiring-intel-mcp",
     "source": "github"

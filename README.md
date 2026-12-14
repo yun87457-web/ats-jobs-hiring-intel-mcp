@@ -3,7 +3,6 @@
 # Unified 9-ATS Jobs, Salary & Hiring Intelligence — REST API & MCP Server
 
 [![yun87457-web/ats-jobs-hiring-intel-mcp MCP server](https://glama.ai/mcp/servers/yun87457-web/ats-jobs-hiring-intel-mcp/badges/score.svg)](https://glama.ai/mcp/servers/yun87457-web/ats-jobs-hiring-intel-mcp)
-[![Unified 9-ATS Jobs & Hiring Intel MCP connector](https://glama.ai/mcp/connectors/io.github.yun87457-web/ats-jobs-hiring-intel-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.yun87457-web/ats-jobs-hiring-intel-mcp)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/yun87457-web/ats-jobs-hiring-intel-mcp)
 
 Extract normalized job postings, parsed USD salary & equity ranges, workplace types (`remote`, `hybrid`, `onsite`), and `135+` JD tech-stack hiring signals across **Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR, Recruitee, Workable, and Personio** from any company domain or work email.
@@ -26,7 +25,7 @@ Extract normalized job postings, parsed USD salary & equity ranges, workplace ty
 |---|---|---|---|
 | **Apify Store (Batch + Standby MCP)** | Pay-as-you-go scraping, n8n/Clay, Claude/Cursor MCP | **$0 start fee**, `$1.00 / 1,000 jobs` (`5,000 free jobs/mo` on free tier) | [Run on Apify](https://apify.com/spiky_closet/ats-jobs-hiring-intel) |
 | **RapidAPI Hub (REST API)** | Direct HTTP integration without Apify account | Free Basic plan + monthly REST tiers | [Open RapidAPI](https://rapidapi.com/HYunLe/api/unified-multi-ats-jobs-salary-hiring-intelligence) |
-| **Managed Weekly Hiring Signal Feed** | Recruiting agencies, RevOps & outbound teams wanting zero-setup alerts | **$49 / month** (track 50 target accounts across 6 ATS boards: new roles, USD salary shifts, JD tech signals via CSV/Slack) | [Request Free 10-Account Sample](mailto:hle62065@gmail.com?subject=RoleSignal%20Weekly%20Hiring%20Signal%20Feed%20%28%2449%2Fmo%29&body=Hi%2C%0A%0APlease%20send%20a%20free%20sample%206-ATS%20hiring%20%26%20salary%20CSV%20for%20these%20target%20companies%3A%0A1.%20%0A2.%20%0A3.%20%0A%0ADelivery%20preference%20(Email%20CSV%20%2F%20Slack%20webhook)%3A%20) |
+| **Managed Weekly Hiring Signal Feed** | Recruiting agencies, RevOps & outbound teams wanting zero-setup alerts | **$49 / month** (track 50 target accounts across 9 ATS boards: new roles, USD salary shifts, JD tech signals via CSV/Slack) | [Request Free 10-Account Sample](mailto:hle62065@gmail.com?subject=RoleSignal%20Weekly%20Hiring%20Signal%20Feed%20%28%2449%2Fmo%29&body=Hi%2C%0A%0APlease%20send%20a%20free%20sample%209-ATS%20hiring%20%26%20salary%20CSV%20for%20these%20target%20companies%3A%0A1.%20%0A2.%20%0A3.%20%0A%0ADelivery%20preference%20(Email%20CSV%20%2F%20Slack%20webhook)%3A%20) |
 | **Official MCP Registry** | Version-pinned MCP installs | `io.github.yun87457-web/ats-jobs-hiring-intel-mcp` | `npx -y rolesignal-ats-jobs-intel-mcp` |
 
 ## Verified Performance (50-Company Batch Benchmark)
@@ -70,7 +69,7 @@ curl -s -X POST "https://unified-multi-ats-jobs-salary-hiring-intelligence.p.rap
 
 ## Free n8n Workflow Template
 
-Import the ready-to-run workflow (**Weekly 6-ATS Hiring Velocity, Salary & JD Tech Signal Monitor**): [`n8n-template.json`](./n8n-template.json)
+Import the ready-to-run workflow (**Weekly 9-ATS Hiring Velocity, Salary & JD Tech Signal Monitor**): [`n8n-template.json`](./n8n-template.json)
 
 1. Download [`n8n-template.json`](./n8n-template.json) and click **Import from File** in n8n.
 2. Add a Generic Header Auth credential (`x-rapidapi-key`) using your free RapidAPI key.
