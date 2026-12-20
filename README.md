@@ -7,6 +7,8 @@
 
 Extract normalized job postings, parsed USD salary & equity ranges, workplace types (`remote`, `hybrid`, `onsite`), and `135+` JD tech-stack hiring signals across **Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR, Recruitee, Workable, and Personio** from any company domain or work email.
 
+> **Video Walkthroughs:** [9-ATS Jobs API Overview](https://youtu.be/UUYPICzVIDs) · [Ashby](https://youtu.be/4caN94VVM1w) · [Greenhouse](https://youtu.be/E3zxvfNw-60) · [Lever](https://youtu.be/V41DLobUFlM) · [Workday](https://youtu.be/JeX31IeZ5_M)
+
 ### Job Freshness Buckets, Workday Upper-Bound Hardening & Truncation Transparency (`v1.1.4`)
 - **Filter out ghost-job boards:** Every job record emits `postedDaysAgo`, `freshnessStatus` (`active_7d` | `recent_30d` | `aged_30plus` | `aged_90d` | `stale` | `unknown`), and a deterministic `jobFingerprint` (16-hex SHA-256 of `company|title|dept|location`) so longitudinal pipelines can flag bumped/republished reqs even when `publishedAt` resets.
 - **Workday dedupe & `30+` date hardening:** Keys primarily on `externalPath` (preserving multi-location/repost suffixes like `JR2030393-1`), stores digit-validated `bulletFields` separately as `requisitionId` (rejecting non-ID strings like `"Full time"`), and keeps `"Posted 30+ Days Ago"` in `postedAtUpperBound` / `postedDateIsUpperBound: true` (`aged_30plus`) so evergreen roles never pollute `freshJobs30d`.
