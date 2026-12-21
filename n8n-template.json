@@ -3,9 +3,9 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Monitor target accounts for hiring spikes across 9 ATS boards\n\n### How it works\n1. **Weekly Schedule / Manual Trigger** reads company domains from **Read Target Account Watchlist** (Google Sheets `Accounts` tab, with a 4-company fallback list for testing).\n2. **Build 9-ATS Screen Payload** cleans and deduplicates domains, then **Screen 9-ATS Hiring Signals** (`POST /screen`) checks Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR, Recruitee, Workable, and Personio in one batch call.\n3. **Split Out Company Summaries** and **Filter Active Hiring Accounts** separate active hiring boards (`status = ok` and `>= 5` open roles) from quiet or unmatched domains:\n   - **Active branch:** **Fetch Fresh 7-Day Roles** (`GET /jobs`) pulls up to 5 recent postings per company, **Score Hiring Velocity & Top Roles** combines open role counts, 7-day freshness, median USD salary, and top tech signals, **Archive Hiring Snapshot to Sheets** logs every snapshot, and **Route Hiring Surge vs Steady** pings Slack immediately for surge accounts while rolling steady accounts into a single weekly digest.\n   - **Quiet branch:** **Format Quiet or Unmatched Account** and **Log Quiet Account to Sheets** record inactive or unresolved domains.\n\n### Setup\n1. Subscribe to RapidAPI (`unified-multi-ats-jobs-salary-hiring-intelligence`) and add a **Header Auth** credential `RapidAPI Key` (`x-rapidapi-key`).\n2. Connect **Google Sheets** (`Accounts`, `Hiring_Snapshots`, `Quiet_Accounts`) and **Slack** (`#hiring-signals`).",
-        "height": 740,
-        "width": 500,
+        "content": "## Monitor Hiring Spikes Across 9 ATS Boards (Sheets + Slack)\n\n### Video walkthrough\n@[youtube](UUYPICzVIDs)\n\n### What this workflow does\nTracks target account domains every week across **9 ATS platforms** (Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR, Recruitee, Workable, and Personio) using a single batch screen call, pulls fresh 7-day roles for active companies, scores hiring velocity, archives snapshots to Google Sheets, and routes Slack alerts by urgency.\n\n### Setup checklist (5 min)\n1. **RapidAPI Key (`httpHeaderAuth`)**: Subscribe to the free tier of `unified-multi-ats-jobs-salary-hiring-intelligence` on RapidAPI. Create a Header Auth credential with name `x-rapidapi-key` and your API key value, then select it on both HTTP Request nodes.\n2. **Google Sheets (`googleSheetsOAuth2Api`)**: Create one spreadsheet with 3 tabs:\n   - `Accounts`: column `company` or `domain` (e.g., `ramp.com`)\n   - `Hiring_Snapshots`: receives scored active accounts\n   - `Quiet_Accounts`: logs inactive (`< 5` open jobs) or unmatched domains\n3. **Slack (`slackApi`)**: Connect your workspace bot and invite it to `#hiring-signals` (or pick another channel).\n4. **Test run**: Click **Test workflow** using **Manual Trigger**. If `Accounts` is empty, the workflow automatically tests 4 fallback domains (`ramp.com`, `datadoghq.com`, `stripe.com`, `linear.app`).\n\n### Thresholds you can customize\n- **Active filter**: `status === 'ok'` AND `totalOpenJobs >= 5`\n- **Surge alert**: `totalOpenJobs >= 25` OR `freshJobs7d >= 5`\n- **Velocity score (0-100)**: `min(100, openJobs*2 + freshJobs7d*4 + (medianSalaryMidUsd>0 ? 10 : 0))`\n\n### Troubleshooting\n- **401/403 from RapidAPI**: Confirm the `x-rapidapi-key` credential is assigned and your free Basic subscription is active.\n- **Empty Sheets read**: Verify the tab names match `Accounts`, `Hiring_Snapshots`, and `Quiet_Accounts`.\n- **No Slack messages**: Make sure the Slack bot is invited to `#hiring-signals`.",
+        "height": 1060,
+        "width": 580,
         "color": 1
       },
       "id": "7d03134a-97ff-5844-a960-64d39ba9a1f7",
@@ -13,14 +13,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -580,
-        20
+        -640,
+        -40
       ]
     },
     {
       "parameters": {
-        "content": "## 1. Schedule & Watchlist\nReads target company domains from Google Sheets and builds one deduplicated batch request.",
-        "height": 440,
+        "content": "## 1. Trigger & Build Deduplicated Watchlist\n- Runs weekly via **Weekly Schedule Trigger** (or on demand via **Manual Trigger**).\n- Reads `Accounts` tab (`company` / `domain` column), strips `https://` and paths, and deduplicates.\n- Falls back to `ramp.com`, `datadoghq.com`, `stripe.com`, `linear.app` if the sheet is empty so your first test works immediately.",
+        "height": 480,
         "width": 780,
         "color": 5
       },
@@ -30,13 +30,13 @@
       "typeVersion": 1,
       "position": [
         -20,
-        40
+        20
       ]
     },
     {
       "parameters": {
-        "content": "## 2. Screen 9 ATS & Split\nAuto-detects 9 ATS platforms in one `POST /screen` call and splits `summaries` per company.",
-        "height": 440,
+        "content": "## 2. Batch Screen 9 ATS Platforms\n- Sends one `POST /screen` request to auto-detect each domain's ATS (Ashby, Greenhouse, Lever, Workday, SmartRecruiters, BambooHR, Recruitee, Workable, Personio).\n- **Credential required**: `x-rapidapi-key` Header Auth.\n- Splits `summaries[]` into one n8n item per company for parallel filtering.",
+        "height": 480,
         "width": 540,
         "color": 4
       },
@@ -46,13 +46,13 @@
       "typeVersion": 1,
       "position": [
         800,
-        40
+        20
       ]
     },
     {
       "parameters": {
-        "content": "## 3. Fresh Roles, Score & Archive\nPulls 7-day roles via `GET /jobs`, scores hiring velocity and USD salary bands, archives to Google Sheets, and logs quiet accounts separately.",
-        "height": 640,
+        "content": "## 3. Filter Active Boards, Fetch 7-Day Roles & Archive\n- **True branch** (`status == 'ok'` AND `totalOpenJobs >= 5`): calls `GET /jobs?postedWithinDays=7&maxResults=5` (**requires `x-rapidapi-key`**), computes `velocityScore` (0-100) and `tier` (`surge` if `>=25` open or `>=5` fresh in 7d), then appends to `Hiring_Snapshots`.\n- **False branch**: normalizes quiet (`<5` roles) or unresolved domains and logs them to `Quiet_Accounts` for watchlist hygiene.",
+        "height": 680,
         "width": 1060,
         "color": 6
       },
@@ -62,13 +62,13 @@
       "typeVersion": 1,
       "position": [
         1380,
-        40
+        20
       ]
     },
     {
       "parameters": {
-        "content": "## 4. Slack Alert Routing\nSends immediate alerts for `surge` accounts and batches `steady` accounts into one weekly Slack digest.",
-        "height": 500,
+        "content": "## 4. Tiered Slack Alert Routing\n- **Surge accounts** (`tier == 'surge'`): post an immediate alert to `#hiring-signals` with open/fresh counts, median USD salary, top JD tech signals, and the latest role URL.\n- **Steady accounts**: **Aggregate** bundles all remaining active companies into one clean weekly digest message to prevent Slack noise.\n- **Credential required**: `slackApi` bot invited to `#hiring-signals`.",
+        "height": 540,
         "width": 780,
         "color": 7
       },
@@ -78,7 +78,7 @@
       "typeVersion": 1,
       "position": [
         2480,
-        40
+        20
       ]
     },
     {
