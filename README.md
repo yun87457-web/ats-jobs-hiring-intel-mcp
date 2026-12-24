@@ -1,115 +1,374 @@
-![Cover](./cover.png)
+# B2B Hiring Signals, Tech Stack & Salary API (13 ATS) — Zero-False-Positive Detection, 135+ JD Tech Signals & MCP Server
 
-# Unified 9-ATS Jobs, Salary & Hiring Intelligence — REST API & MCP Server
+Unified **13-ATS B2B Hiring-Signal, Salary & Equity, and Tech-Stack Intelligence API + Streamable HTTP MCP Server** built in zero-dependency Go (`$0` proxy cost, no headless browser, sub-second Standby detection).
 
-[![yun87457-web/ats-jobs-hiring-intel-mcp MCP server](https://glama.ai/mcp/servers/yun87457-web/ats-jobs-hiring-intel-mcp/badges/score.svg)](https://glama.ai/mcp/servers/yun87457-web/ats-jobs-hiring-intel-mcp)
-[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/yun87457-web/ats-jobs-hiring-intel-mcp)
+Pass raw **company domains** (`ramp.com`), **work emails** (`ops@stripe.com`), **career page URLs**, or **explicit ATS slugs** — the Actor detects which of **13 major ATS platforms** a company uses (**Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR, Recruitee, Workable, Personio, Gem, Teamtailor, Pinpoint, Rippling**) with **zero-false-positive domain verification** (rejects unrelated multi-tenant slug collisions and cross-domain acquisition redirects rather than poisoning your CRM). Extracts normalized **USD salary & equity bands**, **years of experience**, **visa sponsorship**, **education**, **benefits signals**, **country/region**, **company profile links** (from already-fetched career HTML), and **135+ JD tech-stack signals**.
 
-Extract normalized job postings, parsed USD salary & equity ranges, workplace types (`remote`, `hybrid`, `onsite`), and `135+` JD tech-stack hiring signals across **Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR, Recruitee, Workable, and Personio** from any company domain or work email.
+> **Video Walkthroughs:** [ATS Jobs API Overview](https://youtu.be/UUYPICzVIDs) · [Ashby](https://youtu.be/4caN94VVM1w) · [Greenhouse](https://youtu.be/E3zxvfNw-60) · [Lever](https://youtu.be/V41DLobUFlM) · [Workday](https://youtu.be/JeX31IeZ5_M)
 
-> **Video Walkthroughs:** [9-ATS Jobs API Overview](https://youtu.be/UUYPICzVIDs) · [Ashby](https://youtu.be/4caN94VVM1w) · [Greenhouse](https://youtu.be/E3zxvfNw-60) · [Lever](https://youtu.be/V41DLobUFlM) · [Workday](https://youtu.be/JeX31IeZ5_M)
+---
 
-### Job Freshness Buckets, Workday Upper-Bound Hardening & Truncation Transparency (`v1.1.4`)
-- **Filter out ghost-job boards:** Every job record emits `postedDaysAgo`, `freshnessStatus` (`active_7d` | `recent_30d` | `aged_30plus` | `aged_90d` | `stale` | `unknown`), and a deterministic `jobFingerprint` (16-hex SHA-256 of `company|title|dept|location`) so longitudinal pipelines can flag bumped/republished reqs even when `publishedAt` resets.
-- **Workday dedupe & `30+` date hardening:** Keys primarily on `externalPath` (preserving multi-location/repost suffixes like `JR2030393-1`), stores digit-validated `bulletFields` separately as `requisitionId` (rejecting non-ID strings like `"Full time"`), and keeps `"Posted 30+ Days Ago"` in `postedAtUpperBound` / `postedDateIsUpperBound: true` (`aged_30plus`) so evergreen roles never pollute `freshJobs30d`.
-- **Summary denominator & truncation transparency:** Company summaries (`summaryMode: true` / `/screen`) expose `boardTotalJobs`, `isTruncated`, `salaryCoveragePct`, `freshJobs7d`, `freshJobs30d`, `newestJobDaysAgo`, `hiringActivityStatus`, and `boardMatchConfidence` (`high` | `medium` | `none`, `0.00–1.00`).
+## Why Use This 13-ATS Hiring-Signal API Instead of Generic Job Scrapers?
 
-### Recent Updates (v1.3.1)
-- Expanded coverage from 6 to 9 ATS platforms by adding Recruitee, Workable, and Personio alongside Ashby, Greenhouse, Lever, SmartRecruiters, Workday, and BambooHR.
-- Eliminated duplicate HTTP fetches during ATS detection by reusing the initial probe payload.
-- Added curated `boardPreset` lists (`ai_startups`, `fintech`, `devtools`, `saas_leaders`, `all_curated`) and automatic keyword discovery when no company list is passed.
-- Free Apify accounts include $5/month in credit with `APIFY_TOKEN` (up to 5,000 jobs/month).
-- Run locally via `npx -y rolesignal-ats-jobs-intel-mcp`.
+![B2B Hiring Signals & ATS API v1.4.11 vs pumpkinapi, yugenox, jobo.world, and factpipe](https://raw.githubusercontent.com/yun87457-web/adpulse-mcp-servers/main/assets/benchmarks/ats-jobs-v1411-comparison.png)
 
-## Access & Pricing Options (Self-Serve API or Managed Weekly Feed)
+| Feature | Single-ATS Scrapers | Generic Multi-ATS Scrapers | **This 13-ATS Hiring-Signal API & MCP** |
+| :--- | :---: | :---: | :---: |
+| **Supported ATS Platforms** | 1 ATS | 3–6 ATS | **13 ATS** (`Ashby`, `Greenhouse`, `Lever`, `SmartRecruiters`, `Workday`, `BambooHR`, `Recruitee`, `Workable`, `Personio`, `Gem`, `Teamtailor`, `Pinpoint`, `Rippling`) |
+| **Zero-False-Positive Domain Verification** | No (manual slug) | Rarely (blind slug collisions) | **Yes** (career-page redirect/embed wins + strict domain check on multi-tenant ATS) |
+| **HTML Auto-Embed Detection** | No | Partial | **All 13 ATS** (incl. Recruitee, Workable, Personio, Gem, Teamtailor CDN/RSS, Pinpoint, Rippling) |
+| **Normalized Salary & Equity Extraction** | Partial / raw | Partial | **Yes** (structured API fields incl. Ashby/Pinpoint/Rippling + JD text fallback, annualized USD + `hasEquity`) |
+| **135+ JD Tech-Stack + Hiring Signals** | No | No | **Yes** (tech stack, years experience, visa sponsorship w/ negative precedence, education, benefits, country/region) |
+| **1-Row B2B Company Hiring Summaries** | No | No | **Yes** (`summaryMode: true` & `POST /screen`, incl. `linkedInUrl`, `githubUrl`, `twitterUrl`, `companyLogoUrl`) |
+| **Incremental `onlyNewJobs` Monitor** | No | No | **Yes** (named KV store dedup; previously seen jobs cost **`$0`**) |
+| **Real-Time Streamable HTTP `/mcp`** | Rarely | No | **Yes** (`POST /mcp` + REST `/jobs`, `/screen`, `/detect`) |
+| **Pricing** | `$2.00 / 1,000` | `$2.00–$7.00 / 1,000` + start fee | **`$1.00 / 1,000` (`$0` start fee — 5,000 free jobs/mo on Apify Free tier)** |
 
-| Option | Best For | Pricing | Link |
-|---|---|---|---|
-| **Apify Store (Batch + Standby MCP)** | Pay-as-you-go scraping, n8n/Clay, Claude/Cursor MCP | **$0 start fee**, `$1.00 / 1,000 jobs` (`5,000 free jobs/mo` on free tier) | [Run on Apify](https://apify.com/spiky_closet/ats-jobs-hiring-intel) |
-| **RapidAPI Hub (REST API)** | Direct HTTP integration without Apify account | Free Basic plan + monthly REST tiers | [Open RapidAPI](https://rapidapi.com/HYunLe/api/unified-multi-ats-jobs-salary-hiring-intelligence) |
-| **Managed Weekly Hiring Signal Feed** | Recruiting agencies, RevOps & outbound teams wanting zero-setup alerts | **$49 / month** (track 50 target accounts across 9 ATS boards: new roles, USD salary shifts, JD tech signals via CSV/Slack) | [Request Free 10-Account Sample](mailto:hle62065@gmail.com?subject=RoleSignal%20Weekly%20Hiring%20Signal%20Feed%20%28%2449%2Fmo%29&body=Hi%2C%0A%0APlease%20send%20a%20free%20sample%209-ATS%20hiring%20%26%20salary%20CSV%20for%20these%20target%20companies%3A%0A1.%20%0A2.%20%0A3.%20%0A%0ADelivery%20preference%20(Email%20CSV%20%2F%20Slack%20webhook)%3A%20) |
-| **Official MCP Registry** | Version-pinned MCP installs | `io.github.yun87457-web/ats-jobs-hiring-intel-mcp` | `npx -y rolesignal-ats-jobs-intel-mcp` |
+---
 
-## Verified Performance (50-Company Batch Benchmark)
+## Verified Live Benchmark (Apify Cloud `512 MB` Standby & Batch)
 
-- **50 mixed companies (`summaryMode: true`):** `42.42 s` runtime, `113.3 MB` peak RAM, `0` errors, automatic deduplication, word-boundary keyword exclusions, and `$0` billing on unfound/non-ATS domains.
+Measured directly against the live Apify Cloud endpoint across **50 blind B2B SaaS domains** plus an independent Red-Team audit (**`0` false positives across 80+ tested domains**, **`13/13` ATS live pass**):
 
-## MCP Tools (Streamable HTTP)
+| Metric | Verified Live Result |
+| :--- | :--- |
+| **50-Domain Blind `/detect` Accuracy** | **`39/50` (`78%`) Standby · `40/50` (`80%` effective, `39/49` after `clari → salesloft` dedup) Batch** |
+| **False Positives** | **`0`** (strict domain-ownership & career-page precedence across every ATS) |
+| **Median / p95 HIT Latency** | **`737 ms` median · `2,121 ms` p95** (50 domains completed in **`30.9 s`** at 5 workers) |
+| **HTTP Errors / Timeouts** | **`0` errors · `0` timeouts** |
+| **Live ATS Coverage** | **`13/13`** (Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR, Recruitee, Workable, Personio, Gem, Teamtailor, Pinpoint, Rippling) |
+| **Peak Container Memory** | **`57.2 MB`** on Standby (`512 MB` default allocation for smooth multi-tenant concurrency) |
 
-Endpoint: `https://spiky-closet--ats-jobs-hiring-intel.apify.actor/mcp`
+### Highlight Real-World Resolutions (Zero False Positives)
 
-| Tool | Description |
-|---|---|
-| `detect_company_ats` | Auto-detect which of the 9 ATS platforms a company uses from a domain or work email (`<400 ms`). |
-| `get_company_jobs` | Fetch and filter open roles by `titleKeywords`, `keywords`, `excludeKeywords`, `remoteOnly`, `minSalaryUsd`, `postedWithinDays`, and `mustMentionTech`. |
-| `screen_hiring_signals` | Batch score multiple companies by open role count, median USD salary, remote share, department mix, and top tech stack signals. |
+| Domain | Verified Live Result | Detected Via |
+| :--- | :--- | :--- |
+| `zendesk.com` | **`workday:zendesk`** (`148` live roles) | `career_html_embed` |
+| `outreach.io` | **`lever:outreach`** (`14` live roles) | `career_html_embed` |
+| `cloudflare.com` | **`greenhouse:cloudflare`** (`500+` live roles) | `career_html_embed` |
+| `crowdstrike.com` | **`workday:crowdstrike`** (`499` live roles) | `career_html_embed` |
+| `1password.com` | **`ashby:1password`** (`60` live roles) | `career_html_embed` |
+| `huggingface.co` | **`workable:huggingface`** (`7` live roles) | `career_html_redirect` |
+| `datadog.com` | **`greenhouse:datadog`** (`381` live roles via `datadoghq.com`) | `career_redirect_domain` |
+| `teleport.dev` | **`ashby:goteleport`** (`31` live roles via `goteleport.com`) | `career_redirect_domain` |
+| `timescale.com` | **`ashby:tigerdata`** (`5` live roles via `tigerdata.com`) | `career_redirect_domain` |
+| `rippling.com` | **`rippling:rippling`** (`741` total roles) | `probe` (1-detail domain verified) |
+| `retool.com` | **`gem:retool`** (`27` live roles) | `career_html_embed` |
+| `remote.com`, `monday.com`, `prism.com` | **Clean `not_found`** (unrelated third-party tenant collisions blocked) | zero-FP guard |
 
-## Claude Desktop / Cursor MCP Configuration
+- **All 13 ATS verified live:** Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR, Recruitee, Workable, Personio, Gem, Teamtailor, Pinpoint, and Rippling.
+- **US `401k` region guard:** Non-NA roles automatically strip US-only `401k` tags so EU/UK benefit signals stay clean.
+- **Acquisition & rebrand tracking:** Automatically follows 1-hop cross-domain career redirects (`datadog.com → datadoghq.com`, `teleport.dev → goteleport.com`, `timescale.com → tigerdata.com`) and labels them with `detectedVia: "career_redirect_domain"` and `boardMatchConfidence: "medium"`.
+- **Canonical board deduplication:** Duplicate company aliases (such as `clari.com` and `salesloft.com` pointing to the same Greenhouse board) are merged automatically so you never pay twice.
+
+### Copy-Paste Clay / n8n HTTP Request (1-Row CRM Enrichment)
+- **Method & URL:** `POST https://spiky-closet--ats-jobs-hiring-intel.apify.actor/screen`
+- **Header:** `Authorization: Bearer <YOUR_APIFY_TOKEN>` and `Content-Type: application/json`
+- **Body:**
+```json
+{
+  "companies": ["{{domain}}"],
+  "postedWithinDays": 30
+}
+```
+Returns `status`, `ats`, `boardMatchConfidence`, `boardMatchScore`, `totalOpenJobs`, `freshJobs7d`, `medianSalaryMidUsd`, `topTechNames`, `visaFriendlyJobs`, `avgYearsExperience`, `regionCounts`, `linkedInUrl`, `githubUrl`, and `companyDescription` — with zero wrong-company pollution.
+
+---
+
+## Pricing (Pay-Per-Event, `$0` Start Fee)
+
+- **`job-result`**: `$0.0010` per emitted job (`$1.00 / 1,000` on Free tier, down to `$0.0007` on Gold+).
+- **`company-summary`**: `$0.0015` per company summary when `summaryMode: true` or calling `POST /screen`.
+- **Zero wasted spend**: Filtered-out jobs, unreachable companies, and previously seen `onlyNewJobs` records cost **`$0`**.
+
+---
+
+## 5 Ready-to-Run Recipes
+
+### 1. Multi-ATS Auto-Detect from Domains & Emails
+Just paste company domains or work emails — no need to look up ATS board tokens:
+```json
+{
+  "companies": [
+    "ramp.com",
+    "stripe.com",
+    "anthropic.com",
+    "palantir",
+    "smartrecruiters:BoschGroup",
+    "workday:nvidia:wd5:NVIDIAExternalCareerSite"
+  ],
+  "maxJobsPerCompany": 10
+}
+```
+
+### 2. High-Salary Remote AI & Infrastructure Roles (Title + Recency + Tech Filters)
+Filter server-side before billing (filtered-out jobs cost `$0`):
+```json
+{
+  "companies": ["ramp.com", "stripe.com", "anthropic.com", "openai.com"],
+  "titleKeywords": ["Staff", "Senior", "Principal"],
+  "postedWithinDays": 30,
+  "remoteOnly": true,
+  "minSalaryUsd": 180000,
+  "mustMentionTech": ["Python", "Go", "Kubernetes", "PyTorch"],
+  "excludeKeywords": ["Intern", "Contractor"]
+}
+```
+
+### 3. B2B Sales / VC Hiring-Signal Screener (`summaryMode: true` — with Recency & Board Match Confidence)
+Emit **1 aggregated row per company** (total open roles, `freshJobs7d` / `freshJobs30d`, `hiringActivityStatus` (`active_7d` | `recent_30d` | `aged_90d` | `stale` | `unknown`), `newestJobDaysAgo`, `boardMatchConfidence` (`high` | `medium` | `none`), `boardMatchScore`, `boardDetectedVia`, department split, remote %, median salary, top 135+ JD tech-stack signals, detected ATS) so Clay, HubSpot, and CRM pipelines separate active hiring from stale ghost-job boards:
+```json
+{
+  "companies": ["ramp.com", "stripe.com", "anthropic.com"],
+  "summaryMode": true
+}
+```
+
+### 4. Scheduled Incremental New-Job Monitor (`onlyNewJobs: true`)
+Run hourly or daily on an Apify Schedule — only newly posted jobs since the previous run are emitted and billed:
+```json
+{
+  "companies": ["ramp.com", "stripe.com", "anthropic.com"],
+  "onlyNewJobs": true,
+  "monitorStoreName": "my-target-accounts-jobs",
+  "titleKeywords": ["VP", "Head of", "Staff", "Principal"]
+}
+```
+
+### 5. Real-Time Standby REST API & MCP Server
+Use Apify Standby mode for sub-second HTTP calls from Clay, n8n, Make, Zapier, or AI agents:
+- `GET /healthz` — health check
+- `GET /detect?company=ramp.com` — detect ATS platform, slug, and public board URL
+- `GET /jobs?company=stripe.com&titleKeywords=Staff,Senior&postedWithinDays=30&remoteOnly=true&maxResults=10` — fetch filtered jobs
+- `POST /jobs` — batch multi-company job search with full filter JSON
+- `POST /screen` — B2B company hiring-signal summary screener (`summaryMode`)
+- `POST /mcp` — Streamable HTTP MCP server (`2025-03-26`)
+
+---
+
+## Real Sample JSON Outputs
+
+### Sample `JobPosting` Record (`recordType: "job"`)
+```json
+{
+  "recordType": "job",
+  "jobId": "ashby:ramp:a1b2c3d4-5678-90ab-cdef-1234567890ab",
+  "nativeId": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
+  "ats": "ashby",
+  "companySlug": "ramp",
+  "companyName": "Ramp",
+  "companyDomain": "ramp.com",
+  "title": "Staff Backend Engineer, Risk Infrastructure",
+  "department": "Engineering",
+  "normalizedDepartment": "Engineering",
+  "team": "Risk & Core Platform",
+  "location": "New York, NY (Remote Eligible)",
+  "locations": ["New York, NY", "Remote - US"],
+  "workplaceType": "remote",
+  "isRemote": true,
+  "employmentType": "FullTime",
+  "seniority": "staff",
+  "salaryMin": 225000,
+  "salaryMax": 275000,
+  "salaryCurrency": "USD",
+  "salaryPeriod": "year",
+  "salaryAnnualMinUsd": 225000,
+  "salaryAnnualMaxUsd": 275000,
+  "salaryRaw": "$225,000 - $275,000 + equity",
+  "hasEquity": true,
+  "techStack": ["Python", "Go", "PostgreSQL", "Kafka", "Kubernetes", "AWS"],
+  "techCategories": {
+    "languages": ["Go", "Python"],
+    "databases": ["PostgreSQL"],
+    "data_streaming": ["Kafka"],
+    "cloud_infra": ["AWS", "Kubernetes"]
+  },
+  "jobUrl": "https://jobs.ashbyhq.com/ramp/a1b2c3d4-5678-90ab-cdef-1234567890ab",
+  "applyUrl": "https://jobs.ashbyhq.com/ramp/a1b2c3d4-5678-90ab-cdef-1234567890ab/application",
+  "publishedAt": "2026-04-12T15:30:00Z",
+  "updatedAt": "2026-04-14T18:05:00Z",
+  "descriptionSnippet": "Build low-latency financial risk services in Python and Go backed by PostgreSQL, Kafka, and Kubernetes on AWS...",
+  "scrapedAt": "2026-04-15T12:00:00Z"
+}
+```
+
+### Sample `CompanyHiringSummary` Record (`recordType: "company_summary"`, `summaryMode: true` or `POST /screen`)
+```json
+{
+  "recordType": "company_summary",
+  "companyName": "Ramp",
+  "companyDomain": "ramp.com",
+  "companySlug": "ramp",
+  "ats": "ashby",
+  "boardUrl": "https://jobs.ashbyhq.com/ramp",
+  "status": "ok",
+  "totalOpenJobs": 142,
+  "matchedJobs": 142,
+  "remoteJobs": 54,
+  "hybridJobs": 71,
+  "onsiteJobs": 17,
+  "remoteSharePct": 38.0,
+  "departmentCounts": {
+    "Engineering": 64,
+    "Sales": 31,
+    "AI/ML & Data": 18,
+    "Product": 12,
+    "Security": 7,
+    "Operations": 10
+  },
+  "seniorityCounts": {
+    "mid": 42,
+    "senior": 68,
+    "staff": 16,
+    "manager": 11,
+    "director": 5
+  },
+  "topTechStack": [
+    { "name": "Python", "category": "languages", "count": 58 },
+    { "name": "TypeScript", "category": "languages", "count": 41 },
+    { "name": "PostgreSQL", "category": "databases", "count": 37 },
+    { "name": "AWS", "category": "cloud_infra", "count": 35 },
+    { "name": "Kubernetes", "category": "cloud_infra", "count": 29 }
+  ],
+  "topTechNames": "Python, TypeScript, PostgreSQL, AWS, Kubernetes",
+  "topLocations": [
+    { "name": "New York, NY", "count": 88 },
+    { "name": "San Francisco, CA", "count": 34 },
+    { "name": "Remote - US", "count": 20 }
+  ],
+  "jobsWithSalary": 134,
+  "jobsWithEquity": 128,
+  "medianSalaryMidUsd": 215000,
+  "minSalaryUsd": 95000,
+  "maxSalaryUsd": 380000,
+  "isHiringAi": true,
+  "isHiringSales": true,
+  "isHiringSecurity": true,
+  "isHiringLeadership": true,
+  "hiringSignals": [
+    "Hiring AI/ML & Data",
+    "Scaling Sales/GTM",
+    "Investing in Security",
+    "Executive/Director Hiring",
+    "Offers Equity"
+  ],
+  "newestJobAt": "2026-04-14T21:10:00Z",
+  "scrapedAt": "2026-04-15T12:00:00Z"
+}
+```
+
+---
+
+## Clay, n8n & Make HTTP Integration Recipe
+
+Enrich any CRM table, Clay account list, or n8n/Make workflow directly from a company domain or work email using the Standby HTTP endpoint:
+
+- **Method:** `POST`
+- **URL:** `https://<your-actor-standby-url>/screen` (1-row B2B hiring summary) or `https://<your-actor-standby-url>/jobs` (individual job listings)
+- **Headers:**
+  - `Authorization: Bearer <YOUR_APIFY_TOKEN>`
+  - `Content-Type: application/json`
+- **Body (Clay / n8n / Make dynamic variable example):**
+```json
+{
+  "companies": ["{{Company Domain}}"],
+  "postedWithinDays": 60
+}
+```
+- **cURL Quick Test:**
+```bash
+curl -X POST "https://<your-actor-standby-url>/screen" \
+  -H "Authorization: Bearer <YOUR_APIFY_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{"companies": ["ramp.com", "ceo@stripe.com"], "postedWithinDays": 60}'
+```
+
+Map `totalOpenJobs`, `topTechNames`, `medianSalaryMidUsd`, `isHiringAi`, `isHiringSales`, `hiringSignals`, and `ats` straight into Clay columns, HubSpot properties, or Slack alerts.
+
+---
+
+## MCP Server Configuration (Claude Desktop, Cursor, Windsurf, OpenAI Agents)
+
+Point any Streamable HTTP MCP client at your Apify Standby URL with your Apify API token:
 
 ```json
 {
   "mcpServers": {
     "ats-jobs-hiring-intel": {
-      "url": "https://spiky-closet--ats-jobs-hiring-intel.apify.actor/mcp",
+      "url": "https://<your-actor-standby-url>/mcp",
       "headers": {
-        "Authorization": "Bearer YOUR_APIFY_TOKEN"
+        "Authorization": "Bearer <YOUR_APIFY_TOKEN>"
       }
     }
   }
 }
 ```
 
-## REST Quick Start (cURL)
+### Exposed MCP Tools
+1. **`get_company_jobs`** — Fetch verified, normalized jobs with salary & equity bands, workplace type, seniority, department, years experience, visa sponsorship, education, benefits, region, and **135+ JD tech-stack signals** across **13 ATS platforms** (supports `titleKeywords`, `postedWithinDays`, `minSalaryUsd`, `mustMentionTech`, and `remoteOnly`).
+2. **`detect_company_ats`** — Auto-detect which ATS (`ashby`, `greenhouse`, `lever`, `smartrecruiters`, `workday`, `bamboohr`, `recruitee`, `workable`, `personio`, `gem`, `teamtailor`, `pinpoint`, `rippling`) and board slug a company domain, email, or career URL uses, rejecting unverified multi-tenant collisions.
+3. **`screen_hiring_signals`** — Return 1-row-per-company B2B hiring intelligence (open role velocity, department mix, remote ratio, median USD salary, visa-friendly count, avg years experience, top benefits, region counts, company profile links, top JD tech stack).
 
-```bash
-curl -s -X POST "https://unified-multi-ats-jobs-salary-hiring-intelligence.p.rapidapi.com/screen" \
-  -H "x-rapidapi-key: YOUR_RAPIDAPI_KEY" \
-  -H "x-rapidapi-host: unified-multi-ats-jobs-salary-hiring-intelligence.p.rapidapi.com" \
-  -H "Content-Type: application/json" \
-  -d '{"companies": ["ramp.com", "datadoghq.com", "stripe.com"]}'
-```
+---
 
-## Free n8n Workflow Template
+## Drop-In Input Aliases
 
-Import the ready-to-run workflow (**Weekly 9-ATS Hiring Velocity, Salary & JD Tech Signal Monitor**): [`n8n-template.json`](./n8n-template.json)
+Migrating from another ATS scraper? The Actor accepts common field aliases automatically:
+- Company targets: `companies`, `domains`, `slugs`, `urls`, `startUrls`, `companyUrls`, `bulkCompanies`
+- Search & caps: `keywords`, `titleKeywords`, `query`, `postedWithinDays`, `maxResults`, `maxItems`, `maxJobsPerCompany`
 
-1. Download [`n8n-template.json`](./n8n-template.json) and click **Import from File** in n8n.
-2. Add a Generic Header Auth credential (`x-rapidapi-key`) using your free RapidAPI key.
-3. Replace the sample domain list and connect your Slack channel.
+---
 
-## Ready-to-Run Presets (Apify Public Tasks)
-- [Ashby Job Board, Salary & Tech Stack Scraper](https://apify.com/spiky_closet/ats-jobs-hiring-intel/examples/ashby-job-board-salary-scraper)
-- [Greenhouse Careers, Salary & Hiring Signal Scraper](https://apify.com/spiky_closet/ats-jobs-hiring-intel/examples/greenhouse-careers-hiring-scraper)
-- [Multi-ATS Company Hiring Velocity & Tech Summary](https://apify.com/spiky_closet/ats-jobs-hiring-intel/examples/multi-ats-hiring-velocity-summary)
-## Live Interactive Top-100 Benchmark (Nov 2026)
+## Frequently Asked Questions (FAQ)
 
-Explore our live open dataset of **81 active AI, DevTools & Fintech startup ATS boards (`9,556` live open roles)** scraped in `11.85s`:
-- **Interactive Web Explorer:** https://yun87457-web.github.io/ats-jobs-hiring-intel-mcp/
-- **Open Downloads (MIT):** [`benchmarks/top-100-nov-2026.csv`](./benchmarks/top-100-nov-2026.csv) · [`benchmarks/top-100-nov-2026.json`](./benchmarks/top-100-nov-2026.json)
-- **Key Findings:** Ashby leads Greenhouse (`46` vs `31`) among modern AI/Dev startups; `74/81` (`91%`) publish USD salary bands (Anthropic `$335k` median vs OpenAI `$323k` median).
+### How many jobs can I scrape on the Apify Free tier?
+The Apify Free plan includes `$5/month` in platform credit. With `$0` start fee and `$0.0010` per emitted job (`$1.00 / 1,000`), that covers **up to 5,000 matched jobs per month** (or over **3,300 company hiring summaries**). Filtered-out jobs and previously seen `onlyNewJobs` records cost `$0`.
 
-## Install & Run Locally (Stdio MCP Server — Zero Dependencies)
+### How do Workday and BambooHR boards work?
+Pass a company domain (`example.com`), career URL, or explicit slug (`workday:nvidia:wd5:NVIDIAExternalCareerSite` or `bamboohr:yourcompany`). For standard domains, the detector checks public ATS endpoints and career-page embeds automatically. If an enterprise Workday tenant uses a custom site name, passing the Workday career URL or `workday:<tenant>:<wd-host>:<site>` guarantees an exact match.
 
-Run directly in Claude Desktop, Cursor, Windsurf, or Cline using Node.js 18+ (supports either `APIFY_TOKEN` or `RAPIDAPI_KEY`):
+### How does deduplication and `onlyNewJobs` work?
+Input targets are deduplicated automatically across `companies` and `bulkCompanies`. When `onlyNewJobs: true` is enabled, the Actor stores seen `jobId` keys in the named Apify Key-Value Store (`monitorStoreName`, default `ats-jobs-monitor-state`) across scheduled runs, emitting and billing only newly posted roles.
 
-```bash
-npx -y rolesignal-ats-jobs-intel-mcp
-```
+### How do I connect this Actor to Claude Desktop, Cursor, or another MCP client?
+Enable Standby mode on Apify (enabled by default), copy your Actor Standby URL, and add `https://<your-actor-standby-url>/mcp` with `Authorization: Bearer <YOUR_APIFY_TOKEN>` to your MCP client config as shown above. The server implements Streamable HTTP MCP (`POST /mcp`).
 
-```json
-{
-  "mcpServers": {
-    "ats-jobs-hiring-intel": {
-      "command": "npx",
-      "args": ["-y", "rolesignal-ats-jobs-intel-mcp"],
-      "env": { "RAPIDAPI_KEY": "YOUR_FREE_RAPIDAPI_KEY" }
-    }
-  }
-}
-```
+---
 
-## No-Code Recipes (n8n, Make.com & Clay)
+## Supported Sources & Scope
 
-- **n8n Workflow JSON:** [`n8n-template.json`](./n8n-template.json) (and community node scaffold in [`n8n-community-node/`](./n8n-community-node/))
-- **Clay HTTP Enrichment:** [`integrations/clay-http-enrichment.json`](./integrations/clay-http-enrichment.json)
-- **Make.com HTTP Module:** [`integrations/make-http-module.json`](./integrations/make-http-module.json)
+- **Official public ATS career boards across 13 platforms:** Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR, Recruitee, Workable, Personio, Gem, Teamtailor, Pinpoint, and Rippling — including career-page HTML auto-embed scanning for all 13 (plus Teamtailor custom-domain `/jobs.rss`).
+- **Deterministic targeting:** Pass company domains, work emails, career URLs, or explicit `ats:slug` identifiers (such as `workday:nvidia:wd5:NVIDIAExternalCareerSite` or `workable:cloudtalk`) for instant zero-probe routing.
+- **Built-in token-efficient MCP server:** Streamable HTTP `POST /mcp` (`2025-03-26`, `2025-06-18`, `2024-11-05`) returns compact JSON + `structuredContent` with `readOnlyHint` / `idempotentHint` tool annotations and a smart 25-job default cap so agent contexts stay lean and fast.
+
+## Disclaimer
+
+This Actor is an independent data-integration and intelligence tool developed by RoleSignal. It is **not affiliated with, endorsed by, or sponsored by** Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR, Recruitee, Workable, Personio, Gem, Teamtailor, Pinpoint, Rippling, or any listed employer.
+
+---
+
+## How to Use B2B Hiring Signals & Tech Stack API (Step-by-Step Tutorial)
+
+1. **Add target companies** — enter any mix of company domains (`stripe.com`), work emails (`ceo@ramp.com`), career URLs, or ATS slugs (`ashby:openai`, `greenhouse:anthropic`, `gem:gem`, `pinpoint:theaccessgroup`), or use the prefilled sample list.
+2. **Pick output mode** — leave `summaryMode: false` to extract individual normalized jobs (with USD salaries, remote flags, experience/visa/benefits, region, JD tech signals, and `freshnessStatus`), or set `summaryMode: true` for 1 company-level hiring rollup row (`freshJobs7d`, `freshJobs30d`, `hiringActivityStatus`, `medianSalaryMidUsd`, `visaFriendlyJobs`, company social links).
+3. **Filter for fresh roles** — optionally set `postedWithinDays: 30`, `remoteOnly: true`, `minSalaryUsd`, or `onlyNewJobs: true` for scheduled hiring alerts.
+4. **Click Start** — runs browserless in Go (`512 MB` default RAM) with verified domain detection across all 13 ATS platforms.
+5. **Export or connect** — download CSV/JSON/Excel or plug into **n8n, Clay, Make, Zapier, Apify API, or MCP (`/mcp`)**.
+
+## How Much Does It Cost?
+
+- **Start fee:** `$0` (Pay-Per-Event billing with automatic **Bronze, Silver, Gold, Platinum, and Diamond** tier discounts).
+- **Free Apify credit (`$5/mo`):** Covers thousands of normalized job records or company hiring rollups every month at `$0` cost.
+- **Zero charge on filtered or duplicate roles:** Incremental `onlyNewJobs: true` runs never double-bill previously seen postings.
+
+---
+
+## Related Actors
+
+Explore other fast, browserless Go data & MCP Actors built on the same low-memory architecture:
+
+- **[Google Ads Transparency Scraper & MCP](https://apify.com/spiky_closet/google-ads-transparency-scraper)** — Extract active Google Search, YouTube & Display ads, EU/EEA+TR DSA reach, and B2B ad-spend screening.
+- **[Website Tech Stack, GTM Ad Pixels & DNS SaaS Detector](https://apify.com/spiky_closet/tech-stack-ad-pixel-detector)** — Detect 180+ technologies, unpack static `gtm.js` containers for ad pixel IDs, and verify 70+ SaaS tools via DNS.
+- **[B2B Hiring Signals, Tech Stack & Salary API (13 ATS)](https://apify.com/spiky_closet/ats-jobs-hiring-intel)** — Zero-false-positive detection across 13 ATS platforms (incl. Gem, Teamtailor, Pinpoint, Rippling) with salary normalization, visa/experience/benefits & freshness scoring.
+- **[Website Contacts, SaaS Pricing & /llms.txt Extractor](https://apify.com/spiky_closet/website-contacts-pricing-intel)** — Extract role-classified business emails, 12+ socials, live `/pricing` tiers, DNS MX/SPF, and `/llms.txt` briefs.
+- **[SEC EDGAR Startup Funding (Form D), Insider Buys (Form 4) & 8-K](https://apify.com/spiky_closet/sec-funding-insider-mcp)** — Query official SEC filings with SPV filtering, VWAP insider cluster buys, and `EX-99.1` press releases.
