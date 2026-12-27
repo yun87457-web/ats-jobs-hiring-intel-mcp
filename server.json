@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.yun87457-web/ats-jobs-hiring-intel-mcp",
-  "title": "Unified 9-ATS Jobs, Salary, and Hiring Intel MCP Server",
-  "description": "Fetch normalized jobs, USD salaries, and tech signals across 9 ATS platforms without a browser.",
+  "title": "RoleSignal 17-ATS Jobs, Global 699K+ Index, and Hiring Intel MCP Server",
+  "description": "699K+ global jobs across 4 R2 indices or 17 proxy-free ATS platforms with USD pay, 135+ tech tags, and velocity ($0.19/1K).",
   "repository": {
     "url": "https://github.com/yun87457-web/ats-jobs-hiring-intel-mcp",
     "source": "github"
