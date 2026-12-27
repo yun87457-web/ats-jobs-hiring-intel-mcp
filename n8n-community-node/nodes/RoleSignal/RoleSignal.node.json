@@ -1,0 +1,18 @@
+{
+	"node": "n8n-nodes-rolesignal-ats-jobs.roleSignal",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Sales", "Data & Storage"],
+	"resources": {
+		"primaryDocumentation": [
+			{
+				"url": "https://rapidapi.com/HYunLe/api/unified-multi-ats-jobs-salary-hiring-intelligence"
+			}
+		],
+		"credentialDocumentation": [
+			{
+				"url": "https://rapidapi.com/HYunLe/api/unified-multi-ats-jobs-salary-hiring-intelligence"
+			}
+		]
+	}
+}
