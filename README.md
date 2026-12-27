@@ -1,5 +1,7 @@
 # RoleSignal — B2B Hiring Signals, Tech Stack & Salary API (`v2.0.0`, 17 ATS + 699K+ Global Index)
 
+[![yun87457-web/ats-jobs-hiring-intel-mcp MCP server](https://glama.ai/mcp/servers/yun87457-web/ats-jobs-hiring-intel-mcp/badges/score.svg)](https://glama.ai/mcp/servers/yun87457-web/ats-jobs-hiring-intel-mcp)
+
 Unified **17-ATS B2B Hiring-Signal, Salary & Equity, and Tech-Stack Intelligence API + Streamable HTTP MCP Server** built in zero-dependency Go (`$0` proxy cost, no headless browser, sub-second Standby detection), now with **global search across 4 R2 indices** (`searchAllCompanies: true` — **699,617 live jobs across 13,763 Workday, Greenhouse, Ashby, and Lever portals** with zero company list required).
 
 Pass raw **company domains** (`ramp.com`), **work emails** (`ops@stripe.com`), **career page URLs**, or **explicit ATS slugs** — the Actor detects which of **13 major ATS platforms** a company uses (**Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR, Recruitee, Workable, Personio, Gem, Teamtailor, Pinpoint, Rippling**) with **zero-false-positive domain verification** (rejects unrelated multi-tenant slug collisions and cross-domain acquisition redirects rather than poisoning your CRM). Extracts normalized **USD salary & equity bands**, **years of experience**, **visa sponsorship**, **education**, **benefits signals**, **country/region**, **company profile links** (from already-fetched career HTML), and **135+ JD tech-stack signals**.
