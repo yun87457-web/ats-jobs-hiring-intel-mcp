@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-rolesignal-ats-jobs",
-  "version": "2.0.0",
+  "version": "2.0.2",
   "description": "n8n community node for detecting company ATS platforms (17 ATS) and querying normalized open jobs, salaries, and tech signals via RapidAPI",
   "keywords": [
     "n8n-community-node-package",
