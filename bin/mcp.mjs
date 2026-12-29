@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * RoleSignal — Unified 6-ATS Jobs & Hiring Intelligence MCP Server (Zero-Dependency Node.js 18+ MCP stdio Server)
+ * RoleSignal — Unified 17-ATS Jobs, 699K+ Global Index & Hiring Intelligence MCP Server (Zero-Dependency Node.js 18+ MCP stdio Server)
  *
  * Run locally via:
  *   npx -y rolesignal-ats-jobs-intel-mcp
@@ -9,10 +9,11 @@
  *   - APIFY_TOKEN   (Apify Standby Streamable HTTP MCP backend — Free tier available)
  *   - RAPIDAPI_KEY  (RapidAPI REST backend — Free Basic plan available)
  */
+import { readFileSync } from "node:fs";
 import readline from "node:readline";
 
 const SERVER_NAME = "rolesignal-ats-jobs-intel-mcp";
-const SERVER_VERSION = "1.3.2";
+const SERVER_VERSION = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 const APIFY_MCP_URL = process.env.MCP_ENDPOINT_OVERRIDE || "https://spiky-closet--ats-jobs-hiring-intel.apify.actor/mcp";
 const APIFY_URL = "https://apify.com/spiky_closet/ats-jobs-hiring-intel";
 const RAPIDAPI_URL = "https://rapidapi.com/HYunLe/api/unified-multi-ats-jobs-salary-hiring-intelligence";
@@ -20,7 +21,7 @@ const RAPIDAPI_HOST = "unified-multi-ats-jobs-salary-hiring-intelligence.p.rapid
 const REST_BASE_URL = process.env.REST_BASE_OVERRIDE || `https://${RAPIDAPI_HOST}`;
 const TOOLS = [
   {
-    "description": "Fetch live normalized job postings across 9 ATS platforms (Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR, Recruitee, Workable, Personio) from company domains, work emails, career URLs, ATS slugs, or 41+ curated discovery boards. Extracts normalized annual USD salaries, equity signals, workplace type, seniority, department, and 135+ JD tech-stack signals. Defaults: maxResults=25, maxJobsPerCompany=0 (unlimited), minSalaryUsd=0, postedWithinDays=0 (disabled), remoteOnly=false, includeDescriptionText=false. Routing: Use get_company_jobs when you need individual normalized job listings with salaries and tech stack. Use detect_company_ats instead when you only need to identify which ATS platform and board slug a company uses. Use screen_hiring_signals instead when you want 1 aggregated hiring-signal summary row per company. Auth & cost: Authenticate via APIFY_TOKEN ($0 start fee, $5/mo free credit, Pay-Per-Event job-result billing at $0.19/1K Free with $0 on filtered jobs), RAPIDAPI_KEY, or omit both for the rate-limited zero-key free trial. Errors: Returns isError=true with a message on missing/invalid targets, upstream HTTP errors, or timeouts (45s).",
+    "description": "Fetch individual, normalized job postings (one row per open role) across 17 proxy-free ATS platforms (Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR, Recruitee, Workable, Personio, Gem, Teamtailor, Pinpoint, Rippling, Oracle Cloud HCM, Eightfold, BreezyHR, Phenom) from company domains, work emails, career URLs, ATS slugs, 41+ curated boards, or the global 699K+ job 4-R2 index (set searchAllCompanies=true). Each row includes normalized annual USD salary, equity, workplace type, seniority, department, location, apply URL, and 135+ JD tech-stack tags. Pagination & defaults: maxResults=25 (hard cap on total returned jobs; no cursor pagination — narrow with titleKeywords, locations, departments, ats, or postedWithinDays), maxJobsPerCompany=0 (unlimited per company), minSalaryUsd=0, postedWithinDays=0 (disabled), remoteOnly=false, includeDescription=false, includeDescriptionText=false. Disambiguation: Choose get_company_jobs when you need individual job listings, apply links, titles, or per-role salaries. Do NOT use it for company-level rollups — call screen_hiring_signals for 1 aggregated summary row per company (total open roles, remote share %, median salary, hiring velocity, tech mix). Call detect_company_ats when you only need to resolve a company's ATS platform and board URL. Auth & cost: APIFY_TOKEN ($0 start fee, $5/mo free credit, $0.19/1K Free / $0.14/1K Gold+, $0 on filtered rows), RAPIDAPI_KEY, or omit both for the rate-limited zero-key free trial. Errors: Returns isError=true on invalid input/unknown ats values, upstream HTTP errors, or 45s timeouts.",
     "inputSchema": {
       "properties": {
         "boardPreset": {
@@ -86,8 +87,9 @@ const TOOLS = [
         },
         "maxResults": {
           "default": 25,
-          "description": "Hard cap on total returned jobs (default 25 for MCP).",
-          "type": "integer"
+          "minimum": 1,
+          "type": "integer",
+          "description": "Hard cap on total returned job rows (default 25; no cursor pagination — refine filters or raise maxResults for larger slices)."
         },
         "minSalaryUsd": {
           "default": 0,
@@ -121,6 +123,68 @@ const TOOLS = [
             "type": "string"
           },
           "type": "array"
+        },
+        "searchAllCompanies": {
+          "type": "boolean",
+          "default": false,
+          "description": "Search all 699K+ live jobs across the 4 global R2 indices (workday, greenhouse, ashby, lever) with no company list required."
+        },
+        "ats": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ashby",
+              "greenhouse",
+              "lever",
+              "smartrecruiters",
+              "workday",
+              "bamboohr",
+              "recruitee",
+              "workable",
+              "personio",
+              "gem",
+              "teamtailor",
+              "pinpoint",
+              "rippling",
+              "oracle",
+              "eightfold",
+              "breezyhr",
+              "phenom"
+            ]
+          },
+          "description": "Strict validated filter across 17 canonical ATS names (global search supports lever, ashby, greenhouse, workday)."
+        },
+        "platforms": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ashby",
+              "greenhouse",
+              "lever",
+              "smartrecruiters",
+              "workday",
+              "bamboohr",
+              "recruitee",
+              "workable",
+              "personio",
+              "gem",
+              "teamtailor",
+              "pinpoint",
+              "rippling",
+              "oracle",
+              "eightfold",
+              "breezyhr",
+              "phenom"
+            ]
+          },
+          "description": "Alias for ats."
+        },
+        "includeDescription": {
+          "type": "boolean",
+          "default": false,
+          "description": "Include plain-text job description excerpt (preferred alias for includeDescriptionText)."
         }
       },
       "type": "object"
@@ -131,7 +195,7 @@ const TOOLS = [
       "path": "/jobs"
     },
     "annotations": {
-      "title": "Get Company Jobs Across 9 ATS Platforms",
+      "title": "Get Individual Job Postings Across 17 ATS Platforms",
       "readOnlyHint": true,
       "destructiveHint": false,
       "idempotentHint": true,
@@ -139,77 +203,209 @@ const TOOLS = [
     },
     "outputSchema": {
       "type": "object",
-      "required": ["count", "jobs"],
+      "required": [
+        "count",
+        "jobs"
+      ],
       "properties": {
-        "count": { "type": "integer", "description": "Number of normalized job postings returned in jobs." },
+        "count": {
+          "type": "integer",
+          "description": "Number of normalized job postings returned in jobs."
+        },
         "jobs": {
           "type": "array",
           "description": "Matching normalized job postings.",
           "items": {
             "type": "object",
             "properties": {
-              "recordType": { "type": "string" },
-              "status": { "type": "string" },
-              "jobId": { "type": "string" },
-              "nativeId": { "type": "string" },
-              "internalJobId": { "type": "string" },
-              "requisitionId": { "type": "string" },
-              "jobFingerprint": { "type": "string" },
-              "ats": { "type": "string" },
-              "companySlug": { "type": "string" },
-              "companyName": { "type": "string" },
-              "companyDomain": { "type": "string" },
-              "title": { "type": "string" },
-              "department": { "type": "string" },
-              "departments": { "type": "array", "items": { "type": "string" } },
-              "normalizedDepartment": { "type": "string" },
-              "team": { "type": "string" },
-              "location": { "type": "string" },
-              "locations": { "type": "array", "items": { "type": "string" } },
-              "workplaceType": { "type": "string" },
-              "isRemote": { "type": "boolean" },
-              "employmentType": { "type": "string" },
-              "seniority": { "type": "string" },
-              "salaryMin": { "type": "number" },
-              "salaryMax": { "type": "number" },
-              "hourlyMin": { "type": "number" },
-              "hourlyMax": { "type": "number" },
-              "salaryCurrency": { "type": "string" },
-              "salaryPeriod": { "type": "string" },
-              "salaryAnnualMinUsd": { "type": "number" },
-              "salaryAnnualMaxUsd": { "type": "number" },
-              "salaryRaw": { "type": "string" },
-              "salarySource": { "type": "string" },
-              "hasEquity": { "type": "boolean" },
-              "equityType": { "type": "string" },
-              "hasBonus": { "type": "boolean" },
-              "hasCommission": { "type": "boolean" },
-              "techStack": { "type": "array", "items": { "type": "string" } },
-              "techCategories": { "type": "object" },
-              "benefitsSignals": { "type": "array", "items": { "type": "string" } },
-              "countryCode": { "type": "string" },
-              "region": { "type": "string" },
-              "applyPlatform": { "type": "string" },
-              "jobUrl": { "type": "string" },
-              "applyUrl": { "type": "string" },
-              "publishedAt": { "type": "string" },
-              "updatedAt": { "type": "string" },
-              "postedDaysAgo": { "type": "integer" },
-              "freshnessStatus": { "type": "string" },
-              "descriptionSnippet": { "type": "string" },
-              "scrapedAt": { "type": "string" },
-              "boardRegion": { "type": "string" }
+              "recordType": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "jobId": {
+                "type": "string"
+              },
+              "nativeId": {
+                "type": "string"
+              },
+              "internalJobId": {
+                "type": "string"
+              },
+              "requisitionId": {
+                "type": "string"
+              },
+              "jobFingerprint": {
+                "type": "string"
+              },
+              "ats": {
+                "type": "string"
+              },
+              "companySlug": {
+                "type": "string"
+              },
+              "companyName": {
+                "type": "string"
+              },
+              "companyDomain": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "department": {
+                "type": "string"
+              },
+              "departments": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "normalizedDepartment": {
+                "type": "string"
+              },
+              "team": {
+                "type": "string"
+              },
+              "location": {
+                "type": "string"
+              },
+              "locations": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "workplaceType": {
+                "type": "string"
+              },
+              "isRemote": {
+                "type": "boolean"
+              },
+              "employmentType": {
+                "type": "string"
+              },
+              "seniority": {
+                "type": "string"
+              },
+              "salaryMin": {
+                "type": "number"
+              },
+              "salaryMax": {
+                "type": "number"
+              },
+              "hourlyMin": {
+                "type": "number"
+              },
+              "hourlyMax": {
+                "type": "number"
+              },
+              "salaryCurrency": {
+                "type": "string"
+              },
+              "salaryPeriod": {
+                "type": "string"
+              },
+              "salaryAnnualMinUsd": {
+                "type": "number"
+              },
+              "salaryAnnualMaxUsd": {
+                "type": "number"
+              },
+              "salaryRaw": {
+                "type": "string"
+              },
+              "salarySource": {
+                "type": "string"
+              },
+              "hasEquity": {
+                "type": "boolean"
+              },
+              "equityType": {
+                "type": "string"
+              },
+              "hasBonus": {
+                "type": "boolean"
+              },
+              "hasCommission": {
+                "type": "boolean"
+              },
+              "techStack": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "techCategories": {
+                "type": "object"
+              },
+              "benefitsSignals": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "countryCode": {
+                "type": "string"
+              },
+              "region": {
+                "type": "string"
+              },
+              "applyPlatform": {
+                "type": "string"
+              },
+              "jobUrl": {
+                "type": "string"
+              },
+              "applyUrl": {
+                "type": "string"
+              },
+              "publishedAt": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              },
+              "postedDaysAgo": {
+                "type": "integer"
+              },
+              "freshnessStatus": {
+                "type": "string"
+              },
+              "descriptionSnippet": {
+                "type": "string"
+              },
+              "scrapedAt": {
+                "type": "string"
+              },
+              "boardRegion": {
+                "type": "string"
+              }
             }
           }
         },
-        "perAtsStats": { "type": "array", "items": { "type": "object" } },
-        "partial": { "type": "boolean" },
-        "timedOutAts": { "type": "array", "items": { "type": "string" } }
+        "perAtsStats": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "partial": {
+          "type": "boolean"
+        },
+        "timedOutAts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     }
   },
   {
-    "description": "Auto-detect which of 9 ATS platforms (Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR, Recruitee, Workable, Personio), board slug, and public job board URL a company domain, work email, or career page uses. Routing: Use detect_company_ats when you need to resolve a company's ATS platform and board URL without fetching all postings. Use get_company_jobs instead when you want normalized open job listings. Use screen_hiring_signals instead when you want aggregated company hiring metrics. Auth & cost: Authenticate via APIFY_TOKEN ($0 start fee, $5/mo free credit), RAPIDAPI_KEY, or omit both for the rate-limited zero-key free trial. Errors: Returns detected=false in resolution when no board is verified, or isError=true on missing company input, upstream HTTP errors, or timeouts (45s).",
+    "description": "Auto-detect which of 17 proxy-free ATS platforms (Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR, Recruitee, Workable, Personio, Gem, Teamtailor, Pinpoint, Rippling, Oracle Cloud HCM, Eightfold, BreezyHR, Phenom), board slug, and public job board URL a company domain, work email, or career page uses. Rejects unverified multi-tenant slug collisions to minimize false positives. Disambiguation: Choose detect_company_ats only to resolve a company's ATS provider and board URL without downloading job postings. Call get_company_jobs for individual open roles, or screen_hiring_signals for 1 aggregated hiring-signal summary row per company. Auth & cost: APIFY_TOKEN ($0 start fee, $5/mo free credit), RAPIDAPI_KEY, or omit both for the rate-limited zero-key free trial. Errors: Returns detected=false when no live board is verified, or isError=true on missing company input, upstream HTTP errors, or 45s timeouts.",
     "inputSchema": {
       "properties": {
         "company": {
@@ -228,7 +424,7 @@ const TOOLS = [
       "path": "/detect"
     },
     "annotations": {
-      "title": "Detect Company ATS Platform and Board Slug",
+      "title": "Detect Company ATS Platform & Board Slug (17 ATS)",
       "readOnlyHint": true,
       "destructiveHint": false,
       "idempotentHint": true,
@@ -236,45 +432,99 @@ const TOOLS = [
     },
     "outputSchema": {
       "type": "object",
-      "required": ["resolution"],
+      "required": [
+        "resolution"
+      ],
       "properties": {
         "resolution": {
           "type": "object",
           "description": "ATS platform detection and board metadata for the company.",
           "properties": {
-            "input": { "type": "string" },
-            "companyName": { "type": "string" },
-            "companyDomain": { "type": "string" },
-            "platform": { "type": "string" },
-            "slug": { "type": "string" },
-            "boardRegion": { "type": "string" },
-            "boardUrl": { "type": "string" },
-            "apiUrl": { "type": "string" },
-            "companyIndustry": { "type": "string" },
-            "companyTicker": { "type": "string" },
-            "companyExchange": { "type": "string" },
-            "companyEmployeeCount": { "type": "integer" },
-            "companyRevenueUsd": { "type": "integer" },
-            "companyHqCountry": { "type": "string" },
-            "companyIsPublic": { "type": "boolean" },
-            "companyYcBatch": { "type": "string" },
-            "companyLinkedInUrl": { "type": "string" },
-            "companyWebsite": { "type": "string" },
-            "customJobsPageUrl": { "type": "string" },
-            "companyDescription": { "type": "string" },
-            "detectedVia": { "type": "string" },
-            "jobCountHint": { "type": "integer" },
-            "boardTotalJobs": { "type": "integer" },
-            "detected": { "type": "boolean" },
-            "latencyMs": { "type": "integer" },
-            "error": { "type": "string" }
+            "input": {
+              "type": "string"
+            },
+            "companyName": {
+              "type": "string"
+            },
+            "companyDomain": {
+              "type": "string"
+            },
+            "platform": {
+              "type": "string"
+            },
+            "slug": {
+              "type": "string"
+            },
+            "boardRegion": {
+              "type": "string"
+            },
+            "boardUrl": {
+              "type": "string"
+            },
+            "apiUrl": {
+              "type": "string"
+            },
+            "companyIndustry": {
+              "type": "string"
+            },
+            "companyTicker": {
+              "type": "string"
+            },
+            "companyExchange": {
+              "type": "string"
+            },
+            "companyEmployeeCount": {
+              "type": "integer"
+            },
+            "companyRevenueUsd": {
+              "type": "integer"
+            },
+            "companyHqCountry": {
+              "type": "string"
+            },
+            "companyIsPublic": {
+              "type": "boolean"
+            },
+            "companyYcBatch": {
+              "type": "string"
+            },
+            "companyLinkedInUrl": {
+              "type": "string"
+            },
+            "companyWebsite": {
+              "type": "string"
+            },
+            "customJobsPageUrl": {
+              "type": "string"
+            },
+            "companyDescription": {
+              "type": "string"
+            },
+            "detectedVia": {
+              "type": "string"
+            },
+            "jobCountHint": {
+              "type": "integer"
+            },
+            "boardTotalJobs": {
+              "type": "integer"
+            },
+            "detected": {
+              "type": "boolean"
+            },
+            "latencyMs": {
+              "type": "integer"
+            },
+            "error": {
+              "type": "string"
+            }
           }
         }
       }
     }
   },
   {
-    "description": "Generate 1-row-per-company B2B hiring-signal summaries for 1-50 companies: total open roles, remote share %, department/seniority breakdown, median annualized USD salary, top JD tech stack, and executive/AI/sales/security hiring flags. Defaults: minSalaryUsd=0, postedWithinDays=0 (disabled), remoteOnly=false. Routing: Use screen_hiring_signals when you want 1 aggregated hiring summary row per company. Use get_company_jobs instead when you need individual job postings and links. Use detect_company_ats instead when you only need the ATS platform and board slug. Auth & cost: Authenticate via APIFY_TOKEN ($0 start fee, $5/mo free credit, Pay-Per-Event company-summary billing at $0.25/1K Free), RAPIDAPI_KEY, or omit both for the rate-limited zero-key free trial. Errors: Returns status='not_found' or 'error' per row when a board is missing/unreachable, or isError=true on invalid arguments, upstream HTTP errors, or timeouts (45s).",
+    "description": "Aggregate 1-row-per-company B2B hiring-signal summaries (NOT individual job postings) across 17 proxy-free ATS platforms (Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR, Recruitee, Workable, Personio, Gem, Teamtailor, Pinpoint, Rippling, Oracle Cloud HCM, Eightfold, BreezyHR, Phenom) or globally via the 4-R2 index (searchAllCompanies=true, 13,763 portals). Returns company-level rollups: totalOpenJobs, matchedJobs, hiring velocity deltas, remote share %, department/seniority breakdown, median annualized USD salary, visa-friendly count, top JD tech stack, and executive/AI/sales/security hiring flags. Pagination & defaults: returns 1 summary row per target company (no cursor pagination; narrow matchedJobs with keywords, titleKeywords, excludeKeywords, locations, departments, minSalaryUsd=0, postedWithinDays=0, remoteOnly=false). Disambiguation: Choose screen_hiring_signals when you want aggregated company-level counts, velocity, median compensation, or tech-stack signals to rank accounts. Do NOT use it to list individual jobs or apply URLs — call get_company_jobs instead. Call detect_company_ats when you only need a company's ATS platform name and board slug. Auth & cost: APIFY_TOKEN ($0 start fee, $5/mo free credit, $0.25/1K Free / $0.18/1K Gold+), RAPIDAPI_KEY, or omit both for the rate-limited zero-key free trial. Errors: Returns status='not_found' or 'error' per row when a board is missing/unreachable, or isError=true on invalid arguments/unknown ats values, upstream HTTP errors, or 45s timeouts.",
     "inputSchema": {
       "properties": {
         "boardPreset": {
@@ -349,6 +599,70 @@ const TOOLS = [
             "type": "string"
           },
           "type": "array"
+        },
+        "searchAllCompanies": {
+          "type": "boolean",
+          "default": false,
+          "description": "Discover matching companies across all 4 global R2 indices (workday, greenhouse, ashby, lever)."
+        },
+        "ats": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ashby",
+              "greenhouse",
+              "lever",
+              "smartrecruiters",
+              "workday",
+              "bamboohr",
+              "recruitee",
+              "workable",
+              "personio",
+              "gem",
+              "teamtailor",
+              "pinpoint",
+              "rippling",
+              "oracle",
+              "eightfold",
+              "breezyhr",
+              "phenom"
+            ]
+          },
+          "description": "Strict validated ATS filter across 17 canonical names."
+        },
+        "platforms": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ashby",
+              "greenhouse",
+              "lever",
+              "smartrecruiters",
+              "workday",
+              "bamboohr",
+              "recruitee",
+              "workable",
+              "personio",
+              "gem",
+              "teamtailor",
+              "pinpoint",
+              "rippling",
+              "oracle",
+              "eightfold",
+              "breezyhr",
+              "phenom"
+            ]
+          },
+          "description": "Alias for ats."
+        },
+        "excludeKeywords": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional keywords to exclude from matchedJobs."
         }
       },
       "type": "object"
@@ -359,7 +673,7 @@ const TOOLS = [
       "path": "/screen"
     },
     "annotations": {
-      "title": "Screen Company Hiring Signals Across 9 ATS Platforms",
+      "title": "Aggregate Company Hiring-Signal Summaries (1 Row/Company)",
       "readOnlyHint": true,
       "destructiveHint": false,
       "idempotentHint": true,
@@ -367,67 +681,189 @@ const TOOLS = [
     },
     "outputSchema": {
       "type": "object",
-      "required": ["count", "summaries"],
+      "required": [
+        "count",
+        "summaries"
+      ],
       "properties": {
-        "count": { "type": "integer", "description": "Number of company summaries returned in summaries." },
+        "count": {
+          "type": "integer",
+          "description": "Number of company summaries returned in summaries."
+        },
         "summaries": {
           "type": "array",
           "description": "One hiring-signal summary row per company.",
           "items": {
             "type": "object",
             "properties": {
-              "recordType": { "type": "string" },
-              "companyName": { "type": "string" },
-              "companyDomain": { "type": "string" },
-              "companySlug": { "type": "string" },
-              "ats": { "type": "string" },
-              "boardUrl": { "type": "string" },
-              "boardDetectedVia": { "type": "string" },
-              "boardMatchConfidence": { "type": "string" },
-              "boardMatchScore": { "type": "number" },
-              "status": { "type": "string" },
-              "error": { "type": "string" },
-              "totalOpenJobs": { "type": "integer" },
-              "boardTotalJobs": { "type": "integer" },
-              "isTruncated": { "type": "boolean" },
-              "matchedJobs": { "type": "integer" },
-              "freshJobs7d": { "type": "integer" },
-              "freshJobs30d": { "type": "integer" },
-              "remoteJobs": { "type": "integer" },
-              "hybridJobs": { "type": "integer" },
-              "onsiteJobs": { "type": "integer" },
-              "unknownJobs": { "type": "integer" },
-              "remoteSharePct": { "type": "number" },
-              "departmentCounts": { "type": "object" },
-              "seniorityCounts": { "type": "object" },
-              "topTechStack": { "type": "array", "items": { "type": "object" } },
-              "topTechNames": { "type": "string" },
-              "topLocations": { "type": "array", "items": { "type": "object" } },
-              "jobsWithSalary": { "type": "integer" },
-              "salaryCoveragePct": { "type": "number" },
-              "jobsWithEquity": { "type": "integer" },
-              "medianSalaryMidUsd": { "type": "number" },
-              "minSalaryUsd": { "type": "number" },
-              "maxSalaryUsd": { "type": "number" },
-              "isHiringAi": { "type": "boolean" },
-              "isHiringSales": { "type": "boolean" },
-              "isHiringSecurity": { "type": "boolean" },
-              "isHiringLeadership": { "type": "boolean" },
-              "hiringSignals": { "type": "array", "items": { "type": "string" } },
-              "visaFriendlyJobs": { "type": "integer" },
-              "avgYearsExperience": { "type": "number" },
-              "topBenefits": { "type": "array", "items": { "type": "object" } },
-              "regionCounts": { "type": "object" },
-              "newestJobAt": { "type": "string" },
-              "newestJobDaysAgo": { "type": "integer" },
-              "hiringActivityStatus": { "type": "string" },
-              "scrapedAt": { "type": "string" }
+              "recordType": {
+                "type": "string"
+              },
+              "companyName": {
+                "type": "string"
+              },
+              "companyDomain": {
+                "type": "string"
+              },
+              "companySlug": {
+                "type": "string"
+              },
+              "ats": {
+                "type": "string"
+              },
+              "boardUrl": {
+                "type": "string"
+              },
+              "boardDetectedVia": {
+                "type": "string"
+              },
+              "boardMatchConfidence": {
+                "type": "string"
+              },
+              "boardMatchScore": {
+                "type": "number"
+              },
+              "status": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              },
+              "totalOpenJobs": {
+                "type": "integer"
+              },
+              "boardTotalJobs": {
+                "type": "integer"
+              },
+              "isTruncated": {
+                "type": "boolean"
+              },
+              "matchedJobs": {
+                "type": "integer"
+              },
+              "freshJobs7d": {
+                "type": "integer"
+              },
+              "freshJobs30d": {
+                "type": "integer"
+              },
+              "remoteJobs": {
+                "type": "integer"
+              },
+              "hybridJobs": {
+                "type": "integer"
+              },
+              "onsiteJobs": {
+                "type": "integer"
+              },
+              "unknownJobs": {
+                "type": "integer"
+              },
+              "remoteSharePct": {
+                "type": "number"
+              },
+              "departmentCounts": {
+                "type": "object"
+              },
+              "seniorityCounts": {
+                "type": "object"
+              },
+              "topTechStack": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "topTechNames": {
+                "type": "string"
+              },
+              "topLocations": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "jobsWithSalary": {
+                "type": "integer"
+              },
+              "salaryCoveragePct": {
+                "type": "number"
+              },
+              "jobsWithEquity": {
+                "type": "integer"
+              },
+              "medianSalaryMidUsd": {
+                "type": "number"
+              },
+              "minSalaryUsd": {
+                "type": "number"
+              },
+              "maxSalaryUsd": {
+                "type": "number"
+              },
+              "isHiringAi": {
+                "type": "boolean"
+              },
+              "isHiringSales": {
+                "type": "boolean"
+              },
+              "isHiringSecurity": {
+                "type": "boolean"
+              },
+              "isHiringLeadership": {
+                "type": "boolean"
+              },
+              "hiringSignals": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "visaFriendlyJobs": {
+                "type": "integer"
+              },
+              "avgYearsExperience": {
+                "type": "number"
+              },
+              "topBenefits": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "regionCounts": {
+                "type": "object"
+              },
+              "newestJobAt": {
+                "type": "string"
+              },
+              "newestJobDaysAgo": {
+                "type": "integer"
+              },
+              "hiringActivityStatus": {
+                "type": "string"
+              },
+              "scrapedAt": {
+                "type": "string"
+              }
             }
           }
         },
-        "perAtsStats": { "type": "array", "items": { "type": "object" } },
-        "partial": { "type": "boolean" },
-        "timedOutAts": { "type": "array", "items": { "type": "string" } }
+        "perAtsStats": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "partial": {
+          "type": "boolean"
+        },
+        "timedOutAts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     }
   }

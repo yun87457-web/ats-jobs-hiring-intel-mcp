@@ -2,9 +2,29 @@
 
 [![yun87457-web/ats-jobs-hiring-intel-mcp MCP server](https://glama.ai/mcp/servers/yun87457-web/ats-jobs-hiring-intel-mcp/badges/score.svg)](https://glama.ai/mcp/servers/yun87457-web/ats-jobs-hiring-intel-mcp)
 
+
+
+## Quick Start (npm stdio MCP)
+
+```json
+{
+  "mcpServers": {
+    "rolesignal-ats-jobs": {
+      "command": "npx",
+      "args": ["-y", "rolesignal-ats-jobs-intel-mcp"],
+      "env": {
+        "APIFY_TOKEN": "<YOUR_APIFY_TOKEN>"
+      }
+    }
+  }
+}
+```
+
+Or connect via Streamable HTTP at `https://spiky-closet--ats-jobs-hiring-intel.apify.actor/mcp` with `Authorization: Bearer <YOUR_APIFY_TOKEN>`. Omit `APIFY_TOKEN` for the rate-limited trial.
+
 Unified **17-ATS B2B Hiring-Signal, Salary & Equity, and Tech-Stack Intelligence API + Streamable HTTP MCP Server** built in zero-dependency Go (`$0` proxy cost, no headless browser, sub-second Standby detection), now with **global search across 4 R2 indices** (`searchAllCompanies: true` — **699,617 live jobs across 13,763 Workday, Greenhouse, Ashby, and Lever portals** with zero company list required).
 
-Pass raw **company domains** (`ramp.com`), **work emails** (`ops@stripe.com`), **career page URLs**, or **explicit ATS slugs** — the Actor detects which of **13 major ATS platforms** a company uses (**Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR, Recruitee, Workable, Personio, Gem, Teamtailor, Pinpoint, Rippling**) with **zero-false-positive domain verification** (rejects unrelated multi-tenant slug collisions and cross-domain acquisition redirects rather than poisoning your CRM). Extracts normalized **USD salary & equity bands**, **years of experience**, **visa sponsorship**, **education**, **benefits signals**, **country/region**, **company profile links** (from already-fetched career HTML), and **135+ JD tech-stack signals**.
+Pass raw **company domains** (`ramp.com`), **work emails** (`ops@stripe.com`), **career page URLs**, or **explicit ATS slugs** — the Actor detects which of **17 verified proxy-free ATS platforms** a company uses (**Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR, Recruitee, Workable, Personio, Gem, Teamtailor, Pinpoint, Rippling, Oracle Cloud HCM, Eightfold, BreezyHR, Phenom**) with **zero-false-positive domain verification** (rejects unrelated multi-tenant slug collisions and cross-domain acquisition redirects rather than poisoning your CRM). Extracts normalized **USD salary & equity bands**, **years of experience**, **visa sponsorship**, **education**, **benefits signals**, **country/region**, **company profile links** (from already-fetched career HTML), **hiring velocity delta snapshots**, and **135+ JD tech-stack signals**.
 
 > **Video Walkthroughs:** [ATS Jobs API Overview](https://youtu.be/UUYPICzVIDs) · [Ashby](https://youtu.be/4caN94VVM1w) · [Greenhouse](https://youtu.be/E3zxvfNw-60) · [Lever](https://youtu.be/V41DLobUFlM) · [Workday](https://youtu.be/JeX31IeZ5_M)
 
@@ -31,7 +51,7 @@ Pass raw **company domains** (`ramp.com`), **work emails** (`ops@stripe.com`), *
 
 ## Verified Live Benchmark (Apify Cloud `512 MB` Standby & Batch)
 
-Measured directly against the live Apify Cloud endpoint across **50 blind B2B SaaS domains** plus an independent Red-Team audit (**`0` false positives across 80+ tested domains**, **`13/13` ATS live pass**):
+Measured directly against the live Apify Cloud endpoint across **50 blind B2B SaaS domains** plus an independent Red-Team audit (**`0` false positives across 80+ tested domains**, **`13/13` core auto-detected ATS live pass prior to `v2.0.0` expansion to 17 ATS + 699,617 global indexed jobs**):
 
 | Metric | Verified Live Result |
 | :--- | :--- |
@@ -309,7 +329,7 @@ Point any Streamable HTTP MCP client at your Apify Standby URL with your Apify A
 
 ### Exposed MCP Tools
 1. **`get_company_jobs`** — Fetch verified, normalized jobs with salary & equity bands, workplace type, seniority, department, years experience, visa sponsorship, education, benefits, region, and **135+ JD tech-stack signals** across **17 proxy-free ATS platforms** or globally (`searchAllCompanies: true` across **699,617 live jobs / 13,763 portals**; supports `ats`, `titleKeywords`, `postedWithinDays`, `minSalaryUsd`, `mustMentionTech`, and `remoteOnly`).
-2. **`detect_company_ats`** — Auto-detect which ATS (`ashby`, `greenhouse`, `lever`, `smartrecruiters`, `workday`, `bamboohr`, `recruitee`, `workable`, `personio`, `gem`, `teamtailor`, `pinpoint`, `rippling`) and board slug a company domain, email, or career URL uses, rejecting unverified multi-tenant collisions.
+2. **`detect_company_ats`** — Auto-detect which of the **17 ATS platforms** (`ashby`, `greenhouse`, `lever`, `smartrecruiters`, `workday`, `bamboohr`, `recruitee`, `workable`, `personio`, `gem`, `teamtailor`, `pinpoint`, `rippling`, `oracle`, `eightfold`, `breezyhr`, `phenom`) and board slug a company domain, email, or career URL uses, rejecting unverified multi-tenant collisions.
 3. **`screen_hiring_signals`** — Return 1-row-per-company B2B hiring intelligence (open role velocity, department mix, remote ratio, median USD salary, visa-friendly count, avg years experience, top benefits, region counts, company profile links, top JD tech stack).
 
 ---
@@ -340,7 +360,7 @@ Enable Standby mode on Apify (enabled by default), copy your Actor Standby URL, 
 
 ## Supported Sources & Scope
 
-- **Official public ATS career boards across 13 platforms:** Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR, Recruitee, Workable, Personio, Gem, Teamtailor, Pinpoint, and Rippling — including career-page HTML auto-embed scanning for all 13 (plus Teamtailor custom-domain `/jobs.rss`).
+- **Official public ATS career boards across 17 proxy-free platforms:** Ashby, Greenhouse, Lever, SmartRecruiters, Workday, BambooHR, Recruitee, Workable, Personio, Gem, Teamtailor, Pinpoint, Rippling, Oracle Cloud HCM, Eightfold, BreezyHR, and Phenom — plus **4 global R2 indices** (`699,617` live jobs across `13,763` portals via `searchAllCompanies: true`).
 - **Deterministic targeting:** Pass company domains, work emails, career URLs, or explicit `ats:slug` identifiers (such as `workday:nvidia:wd5:NVIDIAExternalCareerSite` or `workable:cloudtalk`) for instant zero-probe routing.
 - **Built-in token-efficient MCP server:** Streamable HTTP `POST /mcp` (`2025-03-26`, `2025-06-18`, `2024-11-05`) returns compact JSON + `structuredContent` with `readOnlyHint` / `idempotentHint` tool annotations and a smart 25-job default cap so agent contexts stay lean and fast.
 
